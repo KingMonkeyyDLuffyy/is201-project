@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Piece - Grand Line Fan Page</title>
+    <!-- Link to custom from-scratch stylesheet -->
+    <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body id="top">
+
+    <!-- Div 1: Navigation Bar -->
+    <div class="nav-bar">
+        <a href="index.html">Back to Professional Site &amp; Resume</a> |
+        <a href="webapp.html">One Piece Web App</a> |
+        <a href="#opening">Watch Opening</a> |
+        <a href="#tableau-section">Episode Ratings</a>
+    </div>
+
+    <!-- Div 2: Page Header -->
+    <div class="header-box">
+        <h1>One Piece</h1>
+        <p class="subtitle">Setting Sail Across the Grand Line with the Straw Hat Pirates</p>
+    </div>
+
+    <!-- Div 3: Main Content Area -->
+    <div class="content-box">
+        <h2>Why One Piece Is Worth the Journey</h2>
+        <p><p>
+            One Piece is an exciting anime about dreams, friendship, freedom, and the journey to become the King of the Pirates!
+            You follow Monkey D. Luffy, a fearless young pirate with a rubber-powered body due to eating the Gum Gum Fruit and he gathers up a crew he calls
+            The Straw Hat Pirates. The crew consists of Monkey D. Luffy and his unique, powerful friends Zoro, Nami, Usopp, Sanji, Chopper, Robin, Franky, Brook, and Jimbei.
+            Together, they sail across dangerous seas, battle powerful enemies, uncover hidden mysteries, and search for the legendary treasure known as the One Piece left behind by Gol D. Roger.
+        </p>
+        <p>
+            With hilarious moments, emotional backstories, epic battles, and unexpected plot twists, One Piece is more than just a pirate adventure—it's a story about never giving up on your dreams, standing by your friends, and finding the courage to chase your own freedom.
+        </p>
+        <p>
+            <strong>"The greatest treasure isn't just what you find along the way, but the people you share the journey with!"</strong>
+        </p>
+
+        <!-- Custom Image (replace images/strawhats.jpg with your own saved image) -->
+        <img src="strawhatbounties.jpg" class="anime-img">
+        <p class="caption">Monkey D. Luffy and the Straw Hat crew bounties</p>
+
+        <h2>Top Sagas &amp; Unforgettable Moments</h2>
+        <p>Here are three standout sagas in chronological order, along with key highlights from each:</p>
+
+        <!-- Unordered lists embedded inside an ordered list -->
+        <ol>
+            <li>
+                <strong>East Blue Saga</strong>
+                <ul>
+                    <li>Luffy recruits Roronoa Zoro, Nami, Usopp, and Sanji</li>
+                    <li>The iconic walk to Arlong Park to help Nami</li>
+                    <li>Entering the Grand Line over Reverse Mountain</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Water 7 / Enies Lobby Saga</strong>
+                <ul>
+                    <li>The Straw Hats stand on the courthouse roof to rescue Nico Robin</li>
+                    <li>Luffy unveils Gear Second for the first time against Blueno</li>
+                    <li>A heartfelt farewell to the Going Merry</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Wano Country Saga</strong>
+                <ul>
+                    <li>The alliance forms to take down Emperor Kaido at Onigashima</li>
+                    <li>Major power-ups for Zoro, Sanji, and the rest of the crew</li>
+                    <li>Luffy awakens Gear Fifth in one of anime's most vibrant fights</li>
+                </ul>
+            </li>
+        </ol>
+        <!-- Gear 5 Image -->
+        <img src="gear5luffy.jpg" alt="Monkey D. Luffy awakened in Gear 5 form" class="anime-img">
+        <p class="caption">Luffy unlocking Gear 5—the peak of his freedom—during the raid on Onigashima.</p>
+    </div>
+
+    <!-- Div 4: Embedded YouTube Video -->
+    <div class="content-box" id="opening">
+        <h2>The Iconic First Opening: "We Are!"</h2>
+        <p>Nothing captures the spirit of adventure in <em>One Piece</em> quite like Hiroshi Kitadani's original opening theme.</p>
+        <div class="video-wrapper">
+            <iframe
+                width="560"
+                height="315"
+                src="https://www.youtube.com/embed/YoeP9w5UIlg"
+                title="One Piece Opening Theme - We Are! by Hiroshi Kitadani"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+
+    <!-- Div 5: Live Embedded Tableau Graph -->
+    <div class="content-box" id="tableau-section">
+        <h2>Interactive One Piece Episode Ratings</h2>
+        <p>
+            Curious which sagas fans rate the highest and how many episodes each arc spans?
+            Explore this interactive Tableau Public dashboard:
+        </p>
+
+        <div class="tableauPlaceholder" id="vizOnePiece" style="position: relative; margin: 0 auto;">
+            <object class="tableauViz" style="display:none;">
+                <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F" />
+                <param name="embed_code_version" value="3" />
+                <param name="site_root" value="" />
+                <param name="name" value="OnePieceepisoderatings_17115784040640/Dashboard1" />
+                <param name="tabs" value="no" />
+                <param name="toolbar" value="yes" />
+                <param name="animate_transition" value="yes" />
+                <param name="display_static_image" value="yes" />
+                <param name="display_spinner" value="yes" />
+                <param name="display_overlay" value="yes" />
+                <param name="display_count" value="yes" />
+                <param name="language" value="en-US" />
+            </object>
+        </div>
+        <script type="text/javascript">
+            var divElement = document.getElementById('vizOnePiece');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            vizElement.style.width = '100%';
+            vizElement.style.height = '750px';
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+        </script>
+    </div>
+
+    <!-- Div 6: Footer with On-Page Anchor back to top -->
+    <div class="footer">
+        <p><a href="#top">Back to Top</a></p>
+        <p>IS 201 From-Scratch Project | One Piece Fan Page</p>
+    </div>
+
+</body>
+</html>

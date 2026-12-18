@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Line Treasure Run - One Piece Web App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #eaf2f8;
+            color: #1f2d3d;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .nav-bar {
+            background-color: #1b365d;
+            text-align: center;
+            padding: 13px 16px;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+        }
+
+        .nav-bar a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 12px;
+        }
+
+        .nav-bar a:hover {
+            color: #f4c430;
+            text-decoration: underline;
+        }
+
+        /* Header Banner */
+        header {
+            background-color: #122643;
+            color: #ffffff;
+            text-align: center;
+            padding: 18px 16px;
+            border-bottom: 5px solid #c0392b;
+        }
+
+        header h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4c430;
+            font-size: 32px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            color: #d6e4f0;
+            font-size: 14px;
+        }
+
+        /* Main Game Card */
+        .game-container {
+            width: 94%;
+            max-width: 540px;
+            margin: 20px auto 28px auto;
+            background-color: #ffffff;
+            border: 1px solid #c9d8e5;
+            border-radius: 8px;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(18, 38, 67, 0.08);
+            text-align: center;
+        }
+
+        /* Wanted Poster Stats Bar */
+        .stats-bar {
+            background-color: #f7eed6;
+            border: 2px solid #8c6d3f;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            color: #3b2a17;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #6b5332;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            font-family: Georgia, "Times New Roman", serif;
+            font-weight: bold;
+            font-size: 16px;
+            color: #7a2016;
+        }
+
+        /* Rank Progress Bar */
+        .rank-section {
+            margin-bottom: 12px;
+            text-align: left;
+            background-color: #f4f8fb;
+            border: 1px solid #d6e4f0;
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+
+        .rank-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .rank-current {
+            font-weight: bold;
+            color: #1b365d;
+        }
+
+        .rank-next {
+            color: #52657a;
+            font-size: 12px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: #d6e4f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #e0a800, #f4c430);
+            transition: width 0.25s ease;
+        }
+
+        /* Promotion / Event Banner */
+        .status-banner {
+            min-height: 22px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #1b365d;
+        }
+
+        .status-banner.promoted {
+            color: #b45309;
+        }
+
+        .status-banner.gameover {
+            color: #c0392b;
+        }
+
+        /* Canvas Wrapper */
+        .canvas-wrap {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            max-width: 100%;
+            margin: 0 auto;
+            border: 4px solid #1b365d;
+            border-radius: 6px;
+            overflow: hidden;
+            background-color: #0e4d7a;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Start / Pause / Game Over Overlay */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(18, 38, 67, 0.84);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay h2 {
+            margin: 0 0 8px 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: #f4c430;
+            font-size: 26px;
+        }
+
+        .overlay p {
+            margin: 0 0 16px 0;
+            font-size: 14px;
+            color: #e2edf7;
+            line-height: 1.5;
+            max-width: 300px;
+        }
+
+        /* Buttons & Controls */
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 5px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-gold {
+            background-color: #f4c430;
+            color: #122643;
+        }
+
+        .btn-gold:hover {
+            background-color: #e0b11f;
+        }
+
+        .btn-navy {
+            background-color: #1b365d;
+            color: #ffffff;
+        }
+
+        .btn-navy:hover {
+            background-color: #122643;
+        }
+
+        .btn-red {
+            background-color: #c0392b;
+            color: #ffffff;
+        }
+
+        .btn-red:hover {
+            background-color: #a93226;
+        }
+
+        .sea-select {
+            padding: 8px 10px;
+            border-radius: 5px;
+            border: 1px solid #c9d8e5;
+            font-size: 13px;
+            font-weight: bold;
+            color: #1b365d;
+            background-color: #f4f8fb;
+            cursor: pointer;
+        }
+
+        /* On-screen Directional Pad (great for touch/mouse) */
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 46px);
+            grid-template-rows: repeat(2, 40px);
+            gap: 6px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .dpad button {
+            border: none;
+            border-radius: 5px;
+            background-color: #d6e4f0;
+            color: #122643;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .dpad button:hover {
+            background-color: #bfd4e8;
+        }
+
+        .dpad .up { grid-column: 2; grid-row: 1; }
+        .dpad .left { grid-column: 1; grid-row: 2; }
+        .dpad .down { grid-column: 2; grid-row: 2; }
+        .dpad .right { grid-column: 3; grid-row: 2; }
+
+        /* Rank Ladder Reference */
+        .rank-ladder {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #52657a;
+            line-height: 1.6;
+        }
+
+        .rank-ladder strong {
+            color: #1b365d;
+        }
+
+        footer {
+            margin-top: auto;
+            background-color: #1b365d;
+            color: #eaf2f8;
+            text-align: center;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 440px) {
+            .canvas-wrap {
+                width: 320px;
+                height: 320px;
+            }
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-bar">
+        <a href="scratch.html">&larr; Back to One Piece Page</a> |
+        <a href="index.html">Professional Site &amp; Résumé</a>
+    </div>
+
+    <header>
+        <h1>Grand Line Treasure Run</h1>
+        <p>Sail your pirate ship, haul in gold, and climb the Pirate Ranks!</p>
+    </header>
+
+    <main class="game-container">
+        <!-- Wanted Poster Stats -->
+        <div class="stats-bar">
+            <div>
+                <span class="stat-label">Gold Collected</span>
+                <span id="goldDisplay" class="stat-value">0</span>
+            </div>
+            <div>
+                <span class="stat-label">Bounty</span>
+                <span id="bountyDisplay" class="stat-value">฿0</span>
+            </div>
+            <div>
+                <span class="stat-label">Best Bounty</span>
+                <span id="bestDisplay" class="stat-value">฿0</span>
+            </div>
+        </div>
+
+        <!-- Pirate Rank Progress -->
+        <div class="rank-section">
+            <div class="rank-header">
+                <span id="rankCurrent" class="rank-current">Rank: Cabin Boy</span>
+                <span id="rankNext" class="rank-next">Next: East Blue Rookie (3 gold)</span>
+            </div>
+            <div class="progress-track">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Live Status Message -->
+        <div id="statusBanner" class="status-banner">Use Arrow Keys or WASD to steer your ship!</div>
+
+        <!-- Game Board Canvas -->
+        <div class="canvas-wrap">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div id="overlay" class="overlay">
+                <h2 id="overlayTitle">Set Sail!</h2>
+                <p id="overlayText">
+                    Steer your ship to collect gold coins (+10M Berries) and rare treasure chests (+30M Berries).
+                    Avoid the sea borders and your own treasure convoy!
+                </p>
+                <button id="startBtn" class="btn btn-gold" type="button">Launch Ship</button>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-bar">
+            <select id="speedSelect" class="sea-select" aria-label="Difficulty">
+                <option value="165">East Blue (Chill)</option>
+                <option value="130" selected>Grand Line (Normal)</option>
+                <option value="95">New World (Fast)</option>
+            </select>
+            <button id="pauseBtn" class="btn btn-navy" type="button">Pause</button>
+            <button id="restartBtn" class="btn btn-red" type="button">Restart</button>
+        </div>
+
+        <!-- Touch / Click Controls -->
+        <div class="dpad" aria-label="Directional controls">
+            <button class="up" type="button" data-dir="up">&#9650;</button>
+            <button class="left" type="button" data-dir="left">&#9664;</button>
+            <button class="down" type="button" data-dir="down">&#9660;</button>
+            <button class="right" type="button" data-dir="right">&#9654;</button>
+        </div>
+
+        <!-- Rank Guide -->
+        <div class="rank-ladder">
+            <strong>Pirate Ranks:</strong>
+            Cabin Boy (0) &rarr; East Blue Rookie (3) &rarr; Supernova (6) &rarr;
+            Worst Generation (10) &rarr; Warlord of the Sea (15) &rarr;
+            Emperor of the Sea (22) &rarr; King of the Pirates (30+)
+        </div>
+    </main>
+
+    <footer>
+        IS 201 AI-Assisted Web App | Grand Line Treasure Run
+    </footer>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const GRID_SIZE = 20;
+        const TILE = canvas.width / GRID_SIZE; // 20px per square
+
+        // Pirate Rank tiers based on gold collected
+        const RANKS = [
+            { title: "Cabin Boy", minGold: 0 },
+            { title: "East Blue Rookie", minGold: 3 },
+            { title: "Supernova", minGold: 6 },
+            { title: "Worst Generation", minGold: 10 },
+            { title: "Warlord of the Sea", minGold: 15 },
+            { title: "Emperor of the Sea", minGold: 22 },
+            { title: "King of the Pirates", minGold: 30 }
+        ];
+
+        // UI Elements
+        const goldDisplay = document.getElementById("goldDisplay");
+        const bountyDisplay = document.getElementById("bountyDisplay");
+        const bestDisplay = document.getElementById("bestDisplay");
+        const rankCurrentEl = document.getElementById("rankCurrent");
+        const rankNextEl = document.getElementById("rankNext");
+        const progressFill = document.getElementById("progressFill");
+        const statusBanner = document.getElementById("statusBanner");
+        const overlay = document.getElementById("overlay");
+        const overlayTitle = document.getElementById("overlayTitle");
+        const overlayText = document.getElementById("overlayText");
+        const startBtn = document.getElementById("startBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const restartBtn = document.getElementById("restartBtn");
+        const speedSelect = document.getElementById("speedSelect");
+
+        // Game state
+        let ship = [];
+        let dir = { x: 1, y: 0 };
+        let dirQueue = [];
+        let goldCoin = null;
+        let bonusChest = null;
+        let bonusTimer = 0;
+
+        let goldCount = 0;
+        let bounty = 0;
+        let bestBounty = 0;
+        let currentRankIndex = 0;
+
+        let running = false;
+        let paused = false;
+        let gameOver = false;
+        let loopId = null;
+        let tickCount = 0;
+
+        // Load high score safely
+        try {
+            bestBounty = parseInt(localStorage.getItem("op_ship_best_bounty") || "0", 10);
+        } catch (e) {
+            bestBounty = 0;
+        }
+
+        function formatBounty(num) {
+            return "฿" + num.toLocaleString();
+        }
+
+        function getRankIndex(gold) {
+            let idx = 0;
+            for (let i = 0; i < RANKS.length; i++) {
+                if (gold >= RANKS[i].minGold) idx = i;
+            }
+            return idx;
+        }
+
+        function updateHUD() {
+            goldDisplay.textContent = goldCount;
+            bountyDisplay.textContent = formatBounty(bounty);
+            if (bounty > bestBounty) {
+                bestBounty = bounty;
+                try {
+                    localStorage.setItem("op_ship_best_bounty", String(bestBounty));
+                } catch (e) {}
+            }
+            bestDisplay.textContent = formatBounty(bestBounty);
+
+            const rankIdx = getRankIndex(goldCount);
+            const rank = RANKS[rankIdx];
+            rankCurrentEl.textContent = "Rank: " + rank.title;
+
+            if (rankIdx < RANKS.length - 1) {
+                const nextRank = RANKS[rankIdx + 1];
+                const needed = nextRank.minGold - goldCount;
+                const span = nextRank.minGold - rank.minGold;
+                const progress = ((goldCount - rank.minGold) / span) * 100;
+                rankNextEl.textContent = `Next: ${nextRank.title} (${needed} more gold)`;
+                progressFill.style.width = Math.min(100, Math.max(0, progress)) + "%";
+            } else {
+                rankNextEl.textContent = "Max Rank Reached!";
+                progressFill.style.width = "100%";
+            }
+
+            // Celebrate rank-up
+            if (rankIdx > currentRankIndex) {
+                currentRankIndex = rankIdx;
+                statusBanner.className = "status-banner promoted";
+                statusBanner.textContent = `RANK UP! You are now a ${rank.title}!`;
+            }
+        }
+
+        function getRandomEmptyTile() {
+            const occupied = new Set(ship.map(seg => `${seg.x},${seg.y}`));
+            if (goldCoin) occupied.add(`${goldCoin.x},${goldCoin.y}`);
+            if (bonusChest) occupied.add(`${bonusChest.x},${bonusChest.y}`);
+
+            const free = [];
+            for (let x = 0; x < GRID_SIZE; x++) {
+                for (let y = 0; y < GRID_SIZE; y++) {
+                    if (!occupied.has(`${x},${y}`)) {
+                        free.push({ x, y });
+                    }
+                }
+            }
+            if (free.length === 0) return null;
+            return free[Math.floor(Math.random() * free.length)];
+        }
+
+        function resetGame() {
+            ship = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            dir = { x: 1, y: 0 };
+            dirQueue = [];
+            goldCount = 0;
+            bounty = 0;
+            currentRankIndex = 0;
+            bonusChest = null;
+            bonusTimer = 0;
+            tickCount = 0;
+            gameOver = false;
+            paused = false;
+
+            goldCoin = getRandomEmptyTile();
+            statusBanner.className = "status-banner";
+            statusBanner.textContent = "Collect gold to grow your bounty and earn higher Pirate Ranks!";
+            pauseBtn.textContent = "Pause";
+            updateHUD();
+            draw();
+        }
+
+        function getCurrentDelay() {
+            const base = parseInt(speedSelect.value, 10);
+            // Gently speed up as you collect more gold, capped so it stays playable
+            return Math.max(68, base - Math.floor(goldCount * 1.5));
+        }
+
+        function scheduleNextTick() {
+            clearTimeout(loopId);
+            if (!running || paused || gameOver) return;
+            loopId = setTimeout(() => {
+                step();
+                scheduleNextTick();
+            }, getCurrentDelay());
+        }
+
+        function startGame() {
+            resetGame();
+            running = true;
+            overlay.classList.add("hidden");
+            scheduleNextTick();
+        }
+
+        function triggerGameOver(reason) {
+            running = false;
+            gameOver = true;
+            clearTimeout(loopId);
+
+            const finalRank = RANKS[getRankIndex(goldCount)].title;
+            statusBanner.className = "status-banner gameover";
+            statusBanner.textContent = `${reason} Final Rank: ${finalRank}`;
+
+            overlayTitle.textContent = "Shipwrecked!";
+            overlayText.innerHTML =
+                `You reached <strong>${finalRank}</strong> with <strong>${goldCount}</strong> gold and a bounty of <strong>${formatBounty(bounty)}</strong>!`;
+            startBtn.textContent = "Sail Again";
+            overlay.classList.remove("hidden");
+        }
+
+        function step() {
+            tickCount++;
+
+            if (dirQueue.length > 0) {
+                dir = dirQueue.shift();
+            }
+
+            const newHead = {
+                x: ship[0].x + dir.x,
+                y: ship[0].y + dir.y
+            };
+
+            // Wall collision
+            if (newHead.x < 0 || newHead.x >= GRID_SIZE || newHead.y < 0 || newHead.y >= GRID_SIZE) {
+                triggerGameOver("You hit the Red Line border!");
+                return;
+            }
+
+            // Check if collecting gold or bonus chest
+            const ateGold = goldCoin && newHead.x === goldCoin.x && newHead.y === goldCoin.y;
+            const ateBonus = bonusChest && newHead.x === bonusChest.x && newHead.y === bonusChest.y;
+
+            // Self collision (ignore tail tip if ship isn't growing this turn)
+            const bodyToCheck = (ateGold || ateBonus) ? ship : ship.slice(0, -1);
+            if (bodyToCheck.some(seg => seg.x === newHead.x && seg.y === newHead.y)) {
+                triggerGameOver("You crashed into your own treasure convoy!");
+                return;
+            }
+
+            ship.unshift(newHead);
+
+            if (ateGold) {
+                goldCount += 1;
+                bounty += 10000000;
+                goldCoin = getRandomEmptyTile();
+
+                // Spawn a temporary bonus treasure chest every 5 gold
+                if (goldCount % 5 === 0 && !bonusChest) {
+                    bonusChest = getRandomEmptyTile();
+                    bonusTimer = 45; // lasts 45 ticks
+                    statusBanner.className = "status-banner promoted";
+                    statusBanner.textContent = "A rare Treasure Chest appeared! Grab it before it sinks!";
+                }
+
+                if (!goldCoin) {
+                    // Board completely conquered!
+                    updateHUD();
+                    draw();
+                    triggerGameOver("You conquered the entire Grand Line!");
+                    return;
+                }
+                updateHUD();
+            } else if (ateBonus) {
+                goldCount += 2;
+                bounty += 30000000;
+                bonusChest = null;
+                bonusTimer = 0;
+                statusBanner.className = "status-banner promoted";
+                statusBanner.textContent = "Treasure Chest looted! +฿30,000,000 & +2 Gold!";
+                updateHUD();
+            } else {
+                ship.pop();
+            }
+
+            // Tick down temporary bonus chest
+            if (bonusChest) {
+                bonusTimer--;
+                if (bonusTimer <= 0) {
+                    bonusChest = null;
+                }
+            }
+
+            draw();
+        }
+
+        function drawOcean() {
+            // Deep ocean background
+            ctx.fillStyle = "#0e4d7a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle sea grid & gentle animated wave dashes
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+            ctx.lineWidth = 1;
+            for (let i = 1; i < GRID_SIZE; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * TILE, 0);
+                ctx.lineTo(i * TILE, canvas.height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i * TILE);
+                ctx.lineTo(canvas.width, i * TILE);
+                ctx.stroke();
+            }
+
+            // Soft wave highlights
+            ctx.strokeStyle = "rgba(173, 216, 230, 0.14)";
+            ctx.lineWidth = 1.5;
+            const offset = (tickCount % 4) * 2;
+            for (let r = 1; r < GRID_SIZE; r += 3) {
+                for (let c = (r % 2); c < GRID_SIZE; c += 4) {
+                    const wx = c * TILE + 4 + offset;
+                    const wy = r * TILE + 10;
+                    ctx.beginPath();
+                    ctx.arc(wx, wy, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawGoldCoin(pos) {
+            const cx = pos.x * TILE + TILE / 2;
+            const cy = pos.y * TILE + TILE / 2;
+            const pulse = 1 + Math.sin(tickCount * 0.6) * 0.08;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(pulse, pulse);
+
+            // Outer glow
+            ctx.fillStyle = "rgba(244, 196, 48, 0.3)";
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Gold coin body
+            ctx.fillStyle = "#f4c430";
+            ctx.strokeStyle = "#9c6d07";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Shine mark
+            ctx.fillStyle = "#fff7cc";
+            ctx.beginPath();
+            ctx.arc(-2, -2, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawBonusChest(pos) {
+            const x = pos.x * TILE + 2;
+            const y = pos.y * TILE + 3;
+            const w = TILE - 4;
+            const h = TILE - 6;
+
+            // Blink gently when almost gone
+            if (bonusTimer < 12 && tickCount % 2 === 0) return;
+
+            // Chest base
+            ctx.fillStyle = "#8b4513";
+            ctx.fillRect(x, y, w, h);
+
+            // Gold trim & lock
+            ctx.strokeStyle = "#ffd700";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, w, h);
+
+            ctx.fillStyle = "#ffd700";
+            ctx.fillRect(x, y + 4, w, 2.5);
+            ctx.fillRect(x + w / 2 - 2, y + 3, 4, 5);
+        }
+
+        function drawConvoy() {
+            // Tow rope connecting the ship and treasure crates
+            ctx.strokeStyle = "#d2b48c";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ship.forEach((seg, i) => {
+                const cx = seg.x * TILE + TILE / 2;
+                const cy = seg.y * TILE + TILE / 2;
+                if (i === 0) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+            });
+            ctx.stroke();
+
+            // Draw towed gold barges (tail segments)
+            for (let i = ship.length - 1; i >= 1; i--) {
+                const seg = ship[i];
+                const x = seg.x * TILE + 3;
+                const y = seg.y * TILE + 3;
+                const size = TILE - 6;
+
+                // Wooden barge
+                ctx.fillStyle = "#8d5524";
+                ctx.fillRect(x, y, size, size);
+                ctx.strokeStyle = "#5c3317";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(x, y, size, size);
+
+                // Stacked gold pile inside barge
+                ctx.fillStyle = i % 2 === 0 ? "#f4c430" : "#ffda55";
+                ctx.beginPath();
+                ctx.arc(seg.x * TILE + TILE / 2, seg.y * TILE + TILE / 2, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Draw pirate ship head oriented in travel direction
+            const head = ship[0];
+            const cx = head.x * TILE + TILE / 2;
+            const cy = head.y * TILE + TILE / 2;
+            const angle = Math.atan2(dir.y, dir.x);
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+
+            // White wake behind ship
+            ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+            ctx.beginPath();
+            ctx.moveTo(-10, -4);
+            ctx.lineTo(-14, 0);
+            ctx.lineTo(-10, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Wooden ship hull (pointing right at 0 radians)
+            ctx.fillStyle = "#a0522d";
+            ctx.strokeStyle = "#4a2511";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(10, 0);        // bow tip
+            ctx.lineTo(3, -7);
+            ctx.lineTo(-9, -6);       // stern top
+            ctx.lineTo(-9, 6);        // stern bottom
+            ctx.lineTo(3, 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Golden figurehead accent (Thousand Sunny nod)
+            ctx.fillStyle = "#f4c430";
+            ctx.beginPath();
+            ctx.arc(8.5, 0, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Billowing white sail with Straw Hat red stripe
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 3.5, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#c0392b";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.lineTo(0, 6);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function draw() {
+            drawOcean();
+            if (goldCoin) drawGoldCoin(goldCoin);
+            if (bonusChest) drawBonusChest(bonusChest);
+            drawConvoy();
+        }
+
+        function queueDirection(nx, ny) {
+            const last = dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : dir;
+            if (nx === -last.x && ny === -last.y) return; // prevent 180-degree self crash
+            if (nx === last.x && ny === last.y) return;
+            if (dirQueue.length < 2) {
+                dirQueue.push({ x: nx, y: ny });
+            }
+        }
+
+        // Keyboard controls
+        document.addEventListener("keydown", (e) => {
+            const key = e.key.toLowerCase();
+            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+                e.preventDefault();
+            }
+
+            if (key === " " && running && !gameOver) {
+                togglePause();
+                return;
+            }
+
+            if (!running && !gameOver && ["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(key)) {
+                startGame();
+            }
+
+            if (key === "arrowup" || key === "w") queueDirection(0, -1);
+            else if (key === "arrowdown" || key === "s") queueDirection(0, 1);
+            else if (key === "arrowleft" || key === "a") queueDirection(-1, 0);
+            else if (key === "arrowright" || key === "d") queueDirection(1, 0);
+        });
+
+        // On-screen D-pad controls
+        document.querySelectorAll(".dpad button").forEach(btn => {
+            btn.addEventListener("click", () => {
+                btn.blur();
+                if (!running && !gameOver) startGame();
+                const d = btn.dataset.dir;
+                if (d === "up") queueDirection(0, -1);
+                if (d === "down") queueDirection(0, 1);
+                if (d === "left") queueDirection(-1, 0);
+                if (d === "right") queueDirection(1, 0);
+            });
+        });
+
+        function togglePause() {
+            if (!running || gameOver) return;
+            paused = !paused;
+            if (paused) {
+                clearTimeout(loopId);
+                pauseBtn.textContent = "Resume";
+                overlayTitle.textContent = "Anchored";
+                overlayText.textContent = "Your ship is paused. Click Resume or press Spacebar to keep sailing.";
+                startBtn.textContent = "Resume";
+                overlay.classList.remove("hidden");
+            } else {
+                pauseBtn.textContent = "Pause";
+                overlay.classList.add("hidden");
+                scheduleNextTick();
+            }
+        }
+
+        startBtn.addEventListener("click", () => {
+            startBtn.blur();
+            if (paused && running) {
+                togglePause();
+            } else {
+                startGame();
+            }
+        });
+
+        pauseBtn.addEventListener("click", () => {
+            pauseBtn.blur();
+            togglePause();
+        });
+
+        restartBtn.addEventListener("click", () => {
+            restartBtn.blur();
+            startGame();
+        });
+
+        speedSelect.addEventListener("change", () => {
+            speedSelect.blur();
+            if (running && !paused && !gameOver) {
+                scheduleNextTick();
+            }
+        });
+
+        // Initial board preview
+        resetGame();
+    </script>
+
+</body>
+</html>
